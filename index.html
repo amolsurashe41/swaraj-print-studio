@@ -121,22 +121,59 @@
 
   @page { size: auto; margin: 0; }
   @media print {
-    body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    html, body {
+      width: 100% !important;
+      height: 100% !important;
+      background: #fff !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
     .header, .panel, .modal-overlay, .no-print, .order-btns, #statusMsg { display: none !important; }
+    .layout { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
     .workspace, #passportWorkspace, #sigWorkspace, #multiWorkspace, #pdfWorkspace {
-      display: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important;
+      display: none !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
     }
     body.print-mode-doc #workspace-doc { display: block !important; }
     body.print-mode-pass #passportWorkspace { display: block !important; }
     body.print-mode-multi #multiWorkspace { display: block !important; }
 
-    .sheet-wrap { background: none !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; overflow: visible !important; }
+    .sheet-wrap {
+      background: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+    }
+
+    /* Doc / PVC पूर्ण A4 पानावर अचूक बसण्यासाठी (560px -> 210mm) */
+    body.print-mode-doc #a4Page {
+      width: 560px !important;
+      height: 792px !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      transform-origin: top left !important;
+      transform: scale(1.417) !important;
+    }
+
+    /* Multi A4 पूर्ण पानावर */
+    body.print-mode-multi #multiGrid {
+      width: 210mm !important;
+      min-height: 297mm !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+
+    /* Passport 4x6 व A4 अचूक माप */
     body.print-mode-pass #passSheet.sheet-4x6 {
       width: 4in !important; height: 6in !important; padding: 0.1in !important; gap: 0.05in !important; box-shadow: none !important;
     }
     body.print-mode-pass #passSheet.sheet-a4 {
       width: 210mm !important; height: 297mm !important; padding: 6mm !important; gap: 2mm !important; box-shadow: none !important;
     }
+
     .doc-item, .doc-item.selected { border: none !important; }
     .resize-handle { display: none !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -740,7 +777,8 @@
     const parts = []; let offset = 0; const offsets = [0];
     const pushStr = s => { const b = new TextEncoder().encode(s); parts.push(b); offset += b.length; };
     const pushBytes = b => { parts.push(b); offset += b.length; };
-    pushStr('%PDF-1.4\n');
+    pushStr('%PDF-1.4
+');
     const catalogId = 1, pagesId = 2, pageObjs = []; let nextId = 3;
     for (const p of pages) {
       const imgId = nextId++, contentId = nextId++, pageId = nextId++;
@@ -748,21 +786,37 @@
       const scale = Math.min((w - 40) / p.width, (h - 40) / p.height);
       const dw = (p.width * scale).toFixed(2), dh = (p.height * scale).toFixed(2);
       const dx = ((w - dw) / 2).toFixed(2), dy = ((h - dh) / 2).toFixed(2);
-      const stream = `q ${dw} 0 0 ${dh} ${dx} ${dy} cm /Im0 Do Q\n`;
+      const stream = `q ${dw} 0 0 ${dh} ${dx} ${dy} cm /Im0 Do Q
+`;
       pageObjs.push({ imgId, contentId, pageId, p, stream, w, h });
     }
-    const addObj = (id, body, bin) => { offsets[id] = offset; pushStr(`${id} 0 obj\n${body}`); if (bin) pushBytes(bin); pushStr('\nendobj\n'); };
+    const addObj = (id, body, bin) => { offsets[id] = offset; pushStr(`${id} 0 obj
+${body}`); if (bin) pushBytes(bin); pushStr('
+endobj
+'); };
     addObj(catalogId, `<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
     addObj(pagesId, `<< /Type /Pages /Kids [${pageObjs.map(o => `${o.pageId} 0 R`).join(' ')}] /Count ${pageObjs.length} >>`);
     for (const o of pageObjs) {
-      addObj(o.imgId, `<< /Type /XObject /Subtype /Image /Width ${o.p.width} /Height ${o.p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${o.p.bytes.length} >>\nstream\n`, o.p.bytes);
-      addObj(o.contentId, `<< /Length ${o.stream.length} >>\nstream\n${o.stream}endstream`);
+      addObj(o.imgId, `<< /Type /XObject /Subtype /Image /Width ${o.p.width} /Height ${o.p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${o.p.bytes.length} >>
+stream
+`, o.p.bytes);
+      addObj(o.contentId, `<< /Length ${o.stream.length} >>
+stream
+${o.stream}endstream`);
       addObj(o.pageId, `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${o.w} ${o.h}] /Resources << /XObject << /Im0 ${o.imgId} 0 R >> >> /Contents ${o.contentId} 0 R >>`);
     }
     const xrefPos = offset, total = nextId;
-    pushStr(`xref\n0 ${total}\n0000000000 65535 f \n`);
-    for (let i = 1; i < total; i++) pushStr(`${String(offsets[i]).padStart(10,'0')} 00000 n \n`);
-    pushStr(`trailer\n<< /Size ${total} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+    pushStr(`xref
+0 ${total}
+0000000000 65535 f 
+`);
+    for (let i = 1; i < total; i++) pushStr(`${String(offsets[i]).padStart(10,'0')} 00000 n 
+`);
+    pushStr(`trailer
+<< /Size ${total} /Root ${catalogId} 0 R >>
+startxref
+${xrefPos}
+%%EOF`);
     return new Blob(parts, { type: 'application/pdf' });
   }
   async function downloadSizedPdf() {
