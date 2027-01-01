@@ -190,10 +190,17 @@
   @page { size: auto; margin: 0; }
   @media print {
     body.print-passport .p46-sheet-print {
-      width: 4in !important; height: 6in !important; padding: 0.12in !important;
-      display: grid !important; grid-template-columns: repeat(2, 1fr) !important;
-      grid-template-rows: repeat(4, 1fr) !important; gap: 0.06in !important;
+      width: 4in !important; height: 6in !important; padding: 0.1in !important;
+      display: grid !important; gap: 0.05in !important;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    body.print-passport .p46-sheet-print.cols-2 {
+      grid-template-columns: repeat(2, 1fr) !important;
+      grid-template-rows: repeat(4, 1fr) !important;
+    }
+    body.print-passport .p46-sheet-print.cols-3 {
+      grid-template-columns: repeat(3, 1fr) !important;
+      grid-template-rows: repeat(4, 1fr) !important;
     }
     body.print-passport .p-slot { border: 1px solid #475569 !important; }
     body.print-passport .p-slot.no-border { border: none !important; }
@@ -213,7 +220,7 @@
 
     <div class="mode-tabs">
       <div class="mode-tab active" id="modeDocTab" onclick="switchMode('doc')">📄 Document / ID (A4)</div>
-      <div class="mode-tab" id="modePassTab" onclick="switchMode('passport')">🪪 Passport 4×6 (8 फोटो)</div>
+      <div class="mode-tab" id="modePassTab" onclick="switchMode('passport')">🪪 Passport 4×6 (8/12)</div>
     </div>
     <div id="docPanelControls">
     <div class="slot-tabs">
@@ -267,8 +274,13 @@
 
     <div id="passportPanelControls" style="display:none;">
       <div class="section-box" style="margin-top:0;">
-        <p class="section-title">4×6 Sheet वर 8 Passport फोटो (3.5 × 4.5 cm)</p>
-        <label for="passFileInput" style="margin-top:4px;">ग्राहकाचा फोटो अपलोड करा</label>
+        <p class="section-title">4×6 Sheet वर 8 किंवा 12 Passport फोटो</p>
+        <label for="passCountSelect" style="margin-top:4px;">फोटो संख्या निवडा (4×6 शीट)</label>
+        <select id="passCountSelect" onchange="renderPassportSheet()">
+          <option value="8" selected>8 फोटो (2 × 4 ग्रिड)</option>
+          <option value="12">12 फोटो (3 × 4 ग्रिड)</option>
+        </select>
+        <label for="passFileInput" style="margin-top:8px;">ग्राहकाचा फोटो अपलोड करा</label>
         <input type="file" id="passFileInput" accept="image/*" onchange="handlePassportUpload(event)">
 
         <div class="btn-row">
@@ -292,7 +304,7 @@
         <label><input type="checkbox" id="passBorderChk" checked onchange="renderPassportSheet()" style="width:auto; margin-right:6px;"> कटिंग बॉर्डर दाखवा</label>
 
         <div class="btn-row" style="margin-top:12px;">
-          <button class="btn-green" style="padding:11px;" onclick="printPassport4x6()">🖨️ 4×6 प्रिंट करा (8 फोटो)</button>
+          <button class="btn-green" style="padding:11px;" onclick="printPassport4x6()">🖨️ 4×6 प्रिंट करा</button>
         </div>
         <div class="btn-row">
           <button class="btn-red" onclick="resetPassport()">क्लिअर करा</button>
@@ -323,7 +335,7 @@
 
   <div id="passportWorkspace">
     <div class="p46-toolbar">
-      <span>🪪 4×6 Photo Sheet Preview (3.5 × 4.5 cm × 8 Photos)</span>
+      <span id="passToolbarTitle">🪪 4×6 Photo Sheet Preview (8 Photos)</span>
       <span>Canon PIXMA G2012 (4×6 Glossy)</span>
     </div>
     <div class="p46-wrap">
@@ -939,19 +951,35 @@
     return tmp.toDataURL('image/jpeg', 0.94);
   }
 
+  function getPassportCount() {
+    const sel = document.getElementById('passCountSelect');
+    return sel && sel.value === '12' ? 12 : 8;
+  }
+
   function renderPassportSheet() {
     const sheet = document.getElementById('passportSheet');
     const showBorder = document.getElementById('passBorderChk').checked;
+    const count = getPassportCount();
+    const cols = count === 12 ? 3 : 2;
+    const rows = 4;
+
+    sheet.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    sheet.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+    sheet.style.gap = count === 12 ? '6px' : '8px';
     sheet.innerHTML = '';
+
+    const titleEl = document.getElementById('passToolbarTitle');
+    if (titleEl) titleEl.textContent = `🪪 4×6 Photo Sheet Preview (${count} Photos — ${cols}×${rows})`;
+
     const dataUrl = passportHasImage ? buildEnhancedPassportDataUrl() : null;
 
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < count; i++) {
       const cell = document.createElement('div');
       cell.className = 'p-slot ' + (showBorder ? 'has-border' : 'no-border');
       if (dataUrl) {
         cell.innerHTML = `<img src="${dataUrl}" alt="Passport Photo ${i+1}">`;
       } else {
-        cell.innerHTML = `<span style="font-size:11px; color:#64748b;">फोटो ${i+1}<br>(3.5×4.5 cm)</span>`;
+        cell.innerHTML = `<span style="font-size:11px; color:#64748b;">फोटो ${i+1}<br>(4×6)</span>`;
       }
       sheet.appendChild(cell);
     }
@@ -962,9 +990,11 @@
       document.getElementById('passStatus').textContent = 'आधी फोटो अपलोड करा!';
       return;
     }
+    const count = getPassportCount();
+    const cols = count === 12 ? 3 : 2;
     const printArea = document.getElementById('passportPrintArea');
     const sheetClone = document.getElementById('passportSheet').cloneNode(true);
-    sheetClone.classList.add('p46-sheet-print');
+    sheetClone.classList.add('p46-sheet-print', `cols-${cols}`);
     sheetClone.style.width = '4in';
     sheetClone.style.height = '6in';
     printArea.innerHTML = '';
