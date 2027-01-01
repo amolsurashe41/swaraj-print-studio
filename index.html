@@ -148,14 +148,19 @@
       overflow: visible !important;
     }
 
-    /* Doc / PVC पूर्ण A4 पानावर अचूक बसण्यासाठी (560px -> 210mm) */
+    /* Doc / PVC पूर्ण A4 पानावर अचूक बसण्यासाठी (Chromium/Edge zoom + exact mm fallback) */
+    body.print-mode-doc #workspace-doc,
+    body.print-mode-doc .sheet-wrap {
+      width: 210mm !important;
+      height: 297mm !important;
+    }
     body.print-mode-doc #a4Page {
       width: 560px !important;
       height: 792px !important;
       box-shadow: none !important;
       margin: 0 !important;
-      transform-origin: top left !important;
-      transform: scale(1.417) !important;
+      zoom: 1.417;
+      transform: none !important;
     }
 
     /* Multi A4 पूर्ण पानावर */
@@ -442,12 +447,50 @@
     el.style.display = show ? 'block' : 'none';
   }
 
+  function prepareDocPrintCoords(toPrint) {
+    slots.forEach(s => {
+      if (!s.hasImg) return;
+      if (toPrint) {
+        s.datasetPrev = {
+          left: s.el.style.left,
+          top: s.el.style.top,
+          width: s.el.style.width,
+          height: s.el.style.height
+        };
+        const lPct = (s.el.offsetLeft / A4_W) * 100;
+        const tPct = (s.el.offsetTop / A4_H) * 100;
+        const wPct = (s.el.offsetWidth / A4_W) * 100;
+        const hPct = (s.el.offsetHeight / A4_H) * 100;
+        s.el.style.left = lPct + '%';
+        s.el.style.top = tPct + '%';
+        s.el.style.width = wPct + '%';
+        s.el.style.height = hPct + '%';
+      } else if (s.datasetPrev) {
+        s.el.style.left = s.datasetPrev.left;
+        s.el.style.top = s.datasetPrev.top;
+        s.el.style.width = s.datasetPrev.width;
+        s.el.style.height = s.datasetPrev.height;
+        s.datasetPrev = null;
+      }
+    });
+  }
+
+  window.addEventListener('beforeprint', () => {
+    if (document.body.classList.contains('print-mode-doc')) prepareDocPrintCoords(true);
+  });
+  window.addEventListener('afterprint', () => {
+    prepareDocPrintCoords(false);
+    document.body.classList.remove('print-mode-doc', 'print-mode-pass', 'print-mode-multi');
+  });
+
   function printCurrentMode() {
     document.body.classList.remove('print-mode-doc', 'print-mode-pass', 'print-mode-multi');
     if (currentMode === 'pass') document.body.classList.add('print-mode-pass');
     else if (currentMode === 'multi') document.body.classList.add('print-mode-multi');
     else document.body.classList.add('print-mode-doc');
+    prepareDocPrintCoords(true);
     window.print();
+    setTimeout(() => prepareDocPrintCoords(false), 500);
   }
 
   function applyPreset(p) {
