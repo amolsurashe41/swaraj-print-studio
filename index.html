@@ -516,6 +516,61 @@
     display: none;
   }
 
+  /* ===== TAB 4: 4x6 I-CARD PRINT WORKSPACE ===== */
+  .icard-paper {
+    width: 4in;
+    height: 6in;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12mm;
+    position: relative;
+    overflow: hidden;
+  }
+  .icard-box {
+    width: 85.6mm;
+    height: 54mm;
+    border: 1px dashed #6b7280;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9fafb;
+  }
+  .icard-box img {
+    position: absolute;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    transform-origin: center center;
+    user-select: none;
+    display: none;
+  }
+  .icard-placeholder {
+    font-size: 11px;
+    color: #6b7280;
+    text-align: center;
+    pointer-events: none;
+    padding: 10px;
+    line-height: 1.4;
+  }
+  .icard-footer {
+    position: absolute;
+    bottom: 3mm;
+    font-size: 8pt;
+    color: #374151;
+    text-align: center;
+    width: 100%;
+    font-weight: 700;
+  }
+  #icardPrintArea {
+    display: none;
+  }
+
   /* ===== SHARED MANUAL CROP MODAL ===== */
   .modal-overlay {
     display: none;
@@ -600,28 +655,29 @@
     }
 
     /* A4 Document / ID Print Mode */
-    body:not(.print-passport) #tab-dashboard,
-    body:not(.print-passport) #tab-passport {
+    body:not(.print-passport):not(.print-icard) #tab-dashboard,
+    body:not(.print-passport):not(.print-icard) #tab-passport,
+    body:not(.print-passport):not(.print-icard) #tab-icard {
       display: none !important;
     }
-    body:not(.print-passport) #tab-doc {
+    body:not(.print-passport):not(.print-icard) #tab-doc {
       display: block !important;
       max-width: none !important;
       margin: 0 !important;
     }
-    body:not(.print-passport) .studio-layout {
+    body:not(.print-passport):not(.print-icard) .studio-layout {
       display: block !important;
     }
-    body:not(.print-passport) .workspace {
+    body:not(.print-passport):not(.print-icard) .workspace {
       display: block !important;
     }
-    body:not(.print-passport) .a4-wrap {
+    body:not(.print-passport):not(.print-icard) .a4-wrap {
       background: none !important;
       padding: 0 !important;
       box-shadow: none !important;
       border-radius: 0 !important;
     }
-    body:not(.print-passport) #a4Page {
+    body:not(.print-passport):not(.print-icard) #a4Page {
       width: 210mm !important;
       height: 297mm !important;
       box-shadow: none !important;
@@ -648,7 +704,8 @@
     }
 
     /* Passport 4x6 Print Mode */
-    body.print-passport .tab-pane {
+    body.print-passport .tab-pane,
+    body.print-passport #icardPrintArea {
       display: none !important;
     }
     body.print-passport #passportPrintArea {
@@ -683,6 +740,40 @@
     body.print-passport .p-slot.no-border {
       border: none !important;
     }
+
+    /* I-Card 4x6 Print Mode */
+    body.print-icard .tab-pane,
+    body.print-icard #passportPrintArea {
+      display: none !important;
+    }
+    body.print-icard #icardPrintArea {
+      display: flex !important;
+      width: 100vw;
+      height: 100vh;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+    body.print-icard .icard-paper {
+      width: 4in !important;
+      height: 6in !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      page-break-after: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body.print-icard .icard-box.has-border {
+      border: 0.5pt solid #9ca3af !important;
+      background: #ffffff !important;
+    }
+    body.print-icard .icard-box.no-border {
+      border: none !important;
+      background: #ffffff !important;
+    }
+    body.print-icard .icard-placeholder {
+      display: none !important;
+    }
   }
 </style>
 </head>
@@ -706,7 +797,10 @@
       📄 Document / ID (A4 प्रिंट)
     </button>
     <button class="nav-tab" id="nav-passport" onclick="switchMainTab('passport')">
-      🪪 Passport 4×6 (8/12 फोटो)
+      📸 Passport 4×6 Studio
+    </button>
+    <button class="nav-tab" id="nav-icard" onclick="switchMainTab('icard')">
+      💳 4×6 I-Card Print
     </button>
   </nav>
 
@@ -973,8 +1067,94 @@
     </div>
   </section>
 
+  <!-- ========================================================= -->
+  <!-- TAB 4: 4x6 I-CARD PRINT TOOL                              -->
+  <!-- ========================================================= -->
+  <section id="tab-icard" class="tab-pane">
+    <div class="studio-layout">
+      <div class="panel">
+        <!-- कार्ड १ -->
+        <div class="section-box" style="margin-top:0;">
+          <p class="section-title">१. पहिला आय-कार्ड (वरचा बॉक्स)</p>
+          <input type="file" id="icardFile1" accept="image/*">
+          <label>झूम (Zoom) <span class="val-badge"><span id="icardZoomVal1">100</span>%</span></label>
+          <input type="range" id="icardZoom1" min="50" max="250" value="100">
+          <label>डावे-उजवे (Move X)</label>
+          <input type="range" id="icardX1" min="-150" max="150" value="0">
+          <label>वर-खाली (Move Y)</label>
+          <input type="range" id="icardY1" min="-150" max="150" value="0">
+          <div class="btn-row">
+            <button class="ctrl-btn btn-sec" onclick="rotateICard(1)">↻ फिरवा (90°)</button>
+            <button class="ctrl-btn btn-warn" onclick="resetICard(1)">रीसेट</button>
+          </div>
+        </div>
+
+        <!-- कार्ड २ -->
+        <div class="section-box">
+          <p class="section-title">२. दुसरा आय-कार्ड (खालचा बॉक्स)</p>
+          <input type="file" id="icardFile2" accept="image/*">
+          <label>झूम (Zoom) <span class="val-badge"><span id="icardZoomVal2">100</span>%</span></label>
+          <input type="range" id="icardZoom2" min="50" max="250" value="100">
+          <label>डावे-उजवे (Move X)</label>
+          <input type="range" id="icardX2" min="-150" max="150" value="0">
+          <label>वर-खाली (Move Y)</label>
+          <input type="range" id="icardY2" min="-150" max="150" value="0">
+          <div class="btn-row">
+            <button class="ctrl-btn btn-sec" onclick="rotateICard(2)">↻ फिरवा (90°)</button>
+            <button class="ctrl-btn btn-warn" onclick="resetICard(2)">रीसेट</button>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <label style="display:flex; align-items:center; gap:8px; margin-top:2px; cursor:pointer;">
+            <input type="checkbox" id="icardToggleBorder" checked style="width:auto; margin:0;">
+            कटिंगसाठी हलकी बॉर्डर दाखवा
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer;">
+            <input type="checkbox" id="icardToggleFooter" style="width:auto; margin:0;">
+            खाली सेंटरचे नाव दाखवा (फूटर)
+          </label>
+        </div>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button class="ctrl-btn btn-green" style="padding:12px; font-size:14.5px;" onclick="printICard4x6()">🖨️ प्रिंट करा (4×6 पेपर)</button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="p46-toolbar">
+          <span>💳 4×6" I-Card Live Preview (85.6mm × 54mm)</span>
+          <span>Gap: 12mm</span>
+        </div>
+        <div class="p46-wrap">
+          <div class="icard-paper" id="icardPrintPaper">
+            <div class="icard-box has-border" id="icardBox1">
+              <div class="icard-placeholder" id="icardPh1">१. येथे पहिला आय-कार्ड अपलोड करा<br>(85.6mm × 54mm)</div>
+              <img id="icardImg1" alt="I-Card 1">
+            </div>
+
+            <div class="icard-box has-border" id="icardBox2">
+              <div class="icard-placeholder" id="icardPh2">२. येथे दुसरा आय-कार्ड अपलोड करा<br>(85.6mm × 54mm)</div>
+              <img id="icardImg2" alt="I-Card 2">
+            </div>
+
+            <div class="icard-footer" id="icardFooterText" style="display: none;">
+              स्वराज मल्टी सर्व्हिसेस सेंटर, पाचोड / लिंबगाव
+            </div>
+          </div>
+        </div>
+        <div class="hint">
+          <strong>टीप:</strong> प्रिंट डायलॉगमध्ये Paper Size <strong>4×6 in</strong> आणि Margins <strong>None</strong> निवडा.
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Hidden Print Area for 4x6 Passport -->
   <div id="passportPrintArea"></div>
+
+  <!-- Hidden Print Area for 4x6 I-Card -->
+  <div id="icardPrintArea"></div>
 
   <!-- Shared Manual Crop Modal -->
   <div class="modal-overlay" id="cropModal">
@@ -999,7 +1179,7 @@
      MAIN NAVIGATION TABS
      ========================================================= */
   function switchMainTab(tabName) {
-    const tabs = ['dashboard', 'doc', 'passport'];
+    const tabs = ['dashboard', 'doc', 'passport', 'icard'];
     tabs.forEach(t => {
       document.getElementById('nav-' + t).classList.toggle('active', t === tabName);
       document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
@@ -1374,7 +1554,7 @@
   }
 
   function printA4() {
-    document.body.classList.remove('print-passport');
+    document.body.classList.remove('print-passport', 'print-icard');
     window.print();
   }
 
@@ -1523,7 +1703,7 @@
     sheetClone.style.height = '6in';
     printArea.innerHTML = '';
     printArea.appendChild(sheetClone);
-
+    document.body.classList.remove('print-icard');
     document.body.classList.add('print-passport');
     window.print();
     setTimeout(() => document.body.classList.remove('print-passport'), 400);
@@ -1680,6 +1860,102 @@
       statusMsg.textContent = `${s.label}: निवडलेला भाग क्रॉप झाला! (${w} × ${h} px)`;
     }
   }
+
+  /* =========================================================
+     TAB 4: 4x6 I-CARD PRINT TOOL LOGIC
+     ========================================================= */
+  const icardState = {
+    1: { zoom: 1, x: 0, y: 0, rot: 0 },
+    2: { zoom: 1, x: 0, y: 0, rot: 0 }
+  };
+
+  function updateICardTransform(num) {
+    const img = document.getElementById('icardImg' + num);
+    const s = icardState[num];
+    img.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${s.rot}deg) scale(${s.zoom})`;
+  }
+
+  function setupICard(num) {
+    const fileInput = document.getElementById('icardFile' + num);
+    const img = document.getElementById('icardImg' + num);
+    const ph = document.getElementById('icardPh' + num);
+    const zoomInput = document.getElementById('icardZoom' + num);
+    const zoomVal = document.getElementById('icardZoomVal' + num);
+    const xInput = document.getElementById('icardX' + num);
+    const yInput = document.getElementById('icardY' + num);
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        img.src = ev.target.result;
+        img.style.display = 'block';
+        ph.style.display = 'none';
+        resetICard(num);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    zoomInput.addEventListener('input', (e) => {
+      icardState[num].zoom = e.target.value / 100;
+      zoomVal.textContent = e.target.value;
+      updateICardTransform(num);
+    });
+
+    xInput.addEventListener('input', (e) => {
+      icardState[num].x = parseInt(e.target.value, 10);
+      updateICardTransform(num);
+    });
+
+    yInput.addEventListener('input', (e) => {
+      icardState[num].y = parseInt(e.target.value, 10);
+      updateICardTransform(num);
+    });
+  }
+
+  function rotateICard(num) {
+    icardState[num].rot = (icardState[num].rot + 90) % 360;
+    updateICardTransform(num);
+  }
+
+  function resetICard(num) {
+    icardState[num] = { zoom: 1, x: 0, y: 0, rot: 0 };
+    document.getElementById('icardZoom' + num).value = 100;
+    document.getElementById('icardZoomVal' + num).textContent = '100';
+    document.getElementById('icardX' + num).value = 0;
+    document.getElementById('icardY' + num).value = 0;
+    updateICardTransform(num);
+  }
+
+  document.getElementById('icardToggleBorder').addEventListener('change', (e) => {
+    const show = e.target.checked;
+    [1, 2].forEach(n => {
+      const box = document.getElementById('icardBox' + n);
+      box.classList.toggle('has-border', show);
+      box.classList.toggle('no-border', !show);
+      box.style.border = show ? '1px dashed #6b7280' : 'none';
+    });
+  });
+
+  document.getElementById('icardToggleFooter').addEventListener('change', (e) => {
+    document.getElementById('icardFooterText').style.display = e.target.checked ? 'block' : 'none';
+  });
+
+  function printICard4x6() {
+    const printArea = document.getElementById('icardPrintArea');
+    const paperClone = document.getElementById('icardPrintPaper').cloneNode(true);
+    printArea.innerHTML = '';
+    printArea.appendChild(paperClone);
+
+    document.body.classList.remove('print-passport');
+    document.body.classList.add('print-icard');
+    window.print();
+    setTimeout(() => document.body.classList.remove('print-icard'), 400);
+  }
+
+  setupICard(1);
+  setupICard(2);
 </script>
 
 </body>
