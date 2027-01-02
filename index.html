@@ -53,6 +53,57 @@
     border: 1px solid rgba(255, 255, 255, 0.22);
   }
 
+
+  /* ===== SHOP BANNER ===== */
+  .shop-banner {
+    max-width: 1300px;
+    margin: 0 auto 14px;
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 45%, #b91c1c 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 14px 20px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    border: 2px solid #facc15;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .banner-left h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #facc15;
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+  .banner-services {
+    font-size: 13px;
+    color: #f1f5f9;
+    line-height: 1.6;
+  }
+  .banner-services strong {
+    color: #fde047;
+  }
+  .banner-right {
+    text-align: right;
+    background: rgba(255, 255, 255, 0.12);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(250, 204, 21, 0.4);
+  }
+  .banner-phone {
+    font-size: 16px;
+    font-weight: 800;
+    color: #facc15;
+    letter-spacing: 0.5px;
+  }
+  .banner-prop {
+    font-size: 12px;
+    color: #e2e8f0;
+    margin-top: 2px;
+  }
+
   /* ===== MAIN NAVIGATION TABS ===== */
   .main-nav {
     max-width: 1300px;
@@ -645,6 +696,7 @@
       margin: 0 !important;
     }
     .header,
+    .shop-banner,
     .main-nav,
     .panel,
     .a4-toolbar,
@@ -788,6 +840,23 @@
     <div class="datetime" id="clock">लोड होत आहे...</div>
   </header>
 
+  <!-- ===== SHOP BANNER ===== -->
+  <div class="shop-banner">
+    <div class="banner-left">
+      <h2>★ स्वराज मल्टी सर्व्हिसेस सेंटर ★</h2>
+      <div class="banner-services">
+        <strong>बँकिंग सेवा:</strong> Bank of Maharashtra &bull; India Post Payments Bank (IPPB) — ₹49,999 पर्यंत पैसे काढण्याची सुविधा &bull; Airtel Payments Bank &bull; Kotak Mahindra Bank खाते उघडणे<br>
+        <strong>शासकीय व कार्ड सेवा:</strong> मतदान कार्ड &bull; आयुष्यमान कार्ड &bull; पॅन कार्ड (जन्म तारखेचा पुरावा नसला तरीही) &bull; इन्शुरन्स सुविधा &bull; सातबारा / डिजीटल कागदपत्रे<br>
+        <strong>इतर सेवा:</strong> कलर झेरॉक्स, प्रिंट व लॅमिनेशन &bull; पासपोर्ट फोटो &bull; BSNL 5G सिम व NCMC कार्ड
+      </div>
+    </div>
+    <div class="banner-right">
+      <div class="banner-phone">📞 9657247723</div>
+      <div class="banner-prop">प्रो. अमोल पंडितराव सुरासे</div>
+      <div class="banner-prop">पाचोड / लिंबगाव, ता. पैठण</div>
+    </div>
+  </div>
+
   <!-- ===== TOP NAVIGATION TABS ===== -->
   <nav class="main-nav">
     <button class="nav-tab active" id="nav-dashboard" onclick="switchMainTab('dashboard')">
@@ -828,7 +897,7 @@
             </a>
             <a href="https://www.indiapost.gov.in/" target="_blank" rel="noopener noreferrer" class="btn-link ippb">
               India Post / IPPB
-              <span>अधिकृत पोर्टल</span>
+              <span>₹49,999 पैसे काढणे सुविधा</span>
             </a>
           </div>
         </div>
@@ -838,15 +907,15 @@
           <div class="links-grid">
             <a href="https://onlineservices.proteantech.in/paam/endUserRegisterContact.html" target="_blank" rel="noopener noreferrer" class="btn-link nsdl">
               NSDL PAN Card
-              <span>Protean Portal</span>
+              <span>जन्म तारखेचा पुरावा नसला तरीही</span>
             </a>
             <a href="https://digitalsatbara.mahabhumi.gov.in/dslr" target="_blank" rel="noopener noreferrer" class="btn-link satbara">
               Satbara Portal
               <span>डिजिटल सातबारा (Mahabhumi)</span>
             </a>
             <a href="https://abha.abdm.gov.in/abha/v3" target="_blank" rel="noopener noreferrer" class="btn-link abha">
-              ABHA Portal
-              <span>आयुष्मान भारत हेल्थ आयडी</span>
+              आयुष्यमान / ABHA
+              <span>आयुष्यमान भारत कार्ड</span>
             </a>
             <a href="https://myaadhaar.uidai.gov.in/login" target="_blank" rel="noopener noreferrer" class="btn-link aadhaar">
               myAadhaar Portal
@@ -854,7 +923,7 @@
             </a>
             <a href="https://cscservices.mahaonline.gov.in/Dashboard/Login.aspx" target="_blank" rel="noopener noreferrer" class="btn-link mahaonline">
               MahaOnline CSC
-              <span>डॅशबोर्ड लॉगिन</span>
+              <span>मतदान कार्ड / इन्शुरन्स सुविधा</span>
             </a>
           </div>
         </div>
@@ -993,7 +1062,7 @@
           <span>कोपरा ओढून लहान-मोठे करा</span>
         </div>
         <div class="a4-wrap">
-          <div id="a4Page"><div class="a4-footer">Swaraj Multi Services Centar 9657247723</div></div>
+          <div id="a4Page"><div class="a4-footer">Swaraj Multi Services Center | 9657247723 | पाचोड / लिंबगाव, ता. पैठण</div></div>
         </div>
         <div class="hint">
           <strong>कसे वापरायचे:</strong> फोटो अपलोड करा → <strong>✂️ क्रॉप करा</strong> दाबून माऊसने हवा तेवढाच भाग निवडा → <strong>✓ क्रॉप लागू करा</strong> दाबा → A4 पेजवर हवा तिथे ठेवा आणि कोपऱ्यावरील लाल गोल ओढून साइज बदला → <strong>🖨️ A4 प्रिंट करा</strong>!
